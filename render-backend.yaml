@@ -8,15 +8,13 @@ services:
     dockerContext: ./Users_Service
     autoDeployTrigger: commit
     envVars:
-      - key: DB_URL
-        fromDatabase:
-          name: bionodo-db
-          property: connectionString
-      - key: DB_USERNAME
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
         fromDatabase:
           name: bionodo-db
           property: user
-      - key: DB_PASSWORD
+      - key: SPRING_DATASOURCE_PASSWORD
         fromDatabase:
           name: bionodo-db
           property: password
@@ -32,15 +30,13 @@ services:
     dockerContext: ./Catalogo_Service
     autoDeployTrigger: commit
     envVars:
-      - key: DB_URL
-        fromDatabase:
-          name: bionodo-db
-          property: connectionString
-      - key: DB_USERNAME
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
         fromDatabase:
           name: bionodo-db
           property: user
-      - key: DB_PASSWORD
+      - key: SPRING_DATASOURCE_PASSWORD
         fromDatabase:
           name: bionodo-db
           property: password
@@ -64,15 +60,13 @@ services:
     dockerContext: ./Progress_Service
     autoDeployTrigger: commit
     envVars:
-      - key: DB_URL
-        fromDatabase:
-          name: bionodo-db
-          property: connectionString
-      - key: DB_USERNAME
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
         fromDatabase:
           name: bionodo-db
           property: user
-      - key: DB_PASSWORD
+      - key: SPRING_DATASOURCE_PASSWORD
         fromDatabase:
           name: bionodo-db
           property: password
