@@ -41,6 +41,7 @@ Catalogo_Service/uploads/plantas/
 
 # Ignorar compilados de Java
 target/
+**/target/
 *.class
 
 # Logs

@@ -1,21 +1,33 @@
 package com.proyecto.progress.application.config;
 
 import com.proyecto.progress.domain.model.Insignia;
+import com.proyecto.progress.domain.model.gateway.ArchivoGateway;
 import com.proyecto.progress.domain.model.gateway.InsigniaGateway;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 @Configuration
 public class InsigniaMilestoneSeedConfig {
 
     @Bean
-    public CommandLineRunner insigniaMilestoneSeeder(InsigniaGateway insigniaGateway) {
+    public CommandLineRunner insigniaMilestoneSeeder(
+            InsigniaGateway insigniaGateway,
+            ArchivoGateway archivoGateway,
+            @org.springframework.beans.factory.annotation.Value("${storage.provider:local}") String storageProvider,
+            @org.springframework.beans.factory.annotation.Value("${file.upload-dir:C:/BIONODO/Bionodo/Catalogo_Service/uploads}") String uploadDir
+    ) {
         return args -> {
             for (MilestoneBadgeSeed seed : MILESTONE_BADGES) {
-                if (insigniaGateway.buscarPorCodigoInsignia(seed.code()) != null) {
+                Insignia existente = insigniaGateway.buscarPorCodigoInsignia(seed.code());
+
+                if (existente != null) {
+                    migrarInsigniaLegacySiAplica(existente, seed, archivoGateway, storageProvider, uploadDir, insigniaGateway);
                     continue;
                 }
 
@@ -28,6 +40,43 @@ public class InsigniaMilestoneSeedConfig {
                 insigniaGateway.guardarInsignia(insignia);
             }
         };
+    }
+
+    private void migrarInsigniaLegacySiAplica(
+            Insignia existente,
+            MilestoneBadgeSeed seed,
+            ArchivoGateway archivoGateway,
+            String storageProvider,
+            String uploadDir,
+            InsigniaGateway insigniaGateway
+    ) {
+        if (!"cloudinary".equalsIgnoreCase(storageProvider)) {
+            return;
+        }
+
+        if (existente.getImagenUrl() == null || !existente.getImagenUrl().startsWith("/uploads/insignias/")) {
+            return;
+        }
+
+        try {
+            String nombreArchivo = seed.imageUrl().substring(seed.imageUrl().lastIndexOf('/') + 1);
+            Path rutaLocal = Paths.get(uploadDir).resolve("insignias").resolve(nombreArchivo);
+
+            if (!Files.exists(rutaLocal)) {
+                return;
+            }
+
+            String nuevaRuta = archivoGateway.guardarArchivo(
+                    Files.readAllBytes(rutaLocal),
+                    nombreArchivo,
+                    "insignias"
+            );
+
+            existente.setImagenUrl(nuevaRuta);
+            insigniaGateway.actualizarInsignia(existente);
+        } catch (Exception e) {
+            System.err.println("No se pudo migrar la insignia legacy " + existente.getCodigoInsignia() + ": " + e.getMessage());
+        }
     }
 
     private static final List<MilestoneBadgeSeed> MILESTONE_BADGES = List.of(

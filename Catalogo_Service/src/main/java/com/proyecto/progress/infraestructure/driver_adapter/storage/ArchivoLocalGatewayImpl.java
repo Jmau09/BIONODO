@@ -2,6 +2,7 @@ package com.proyecto.progress.infraestructure.driver_adapter.storage;
 
 import com.proyecto.progress.domain.model.gateway.ArchivoGateway;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -11,6 +12,7 @@ import java.nio.file.Paths;
 import java.util.UUID;
 
 @Component
+@ConditionalOnProperty(name = "storage.provider", havingValue = "local", matchIfMissing = true)
 public class ArchivoLocalGatewayImpl implements ArchivoGateway {
 
     private final Path root;
