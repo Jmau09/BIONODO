@@ -10,6 +10,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Estructura simple para responder de forma ordenada al frontend.
+ */
 public class ApiResponse<T> {
 
     private boolean success;

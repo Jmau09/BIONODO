@@ -5,6 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Repositorio JPA para consultar y guardar nodos desbloqueados.
+ */
 public interface NodoDesbloqueadoRepository extends JpaRepository<NodoDesbloqueadoData, Long> {
 
     Optional<NodoDesbloqueadoData> findByEmailUsuarioAndCodigoNodo(String emailUsuario, String codigoNodo);

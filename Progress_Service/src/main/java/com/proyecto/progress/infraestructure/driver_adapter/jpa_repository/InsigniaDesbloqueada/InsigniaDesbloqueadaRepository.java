@@ -5,6 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Repositorio JPA para consultar y guardar insignias obtenidas.
+ */
 public interface InsigniaDesbloqueadaRepository extends JpaRepository<InsigniaDesbloqueadaData, Long> {
 
     Optional<InsigniaDesbloqueadaData> findByEmailUsuarioAndCodigoInsignia(String emailUsuario, String codigoInsignia);

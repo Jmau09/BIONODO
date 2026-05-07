@@ -10,6 +10,9 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+/**
+ * Representa una insignia tal como queda guardada en la base de datos.
+ */
 public class InsigniaData {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

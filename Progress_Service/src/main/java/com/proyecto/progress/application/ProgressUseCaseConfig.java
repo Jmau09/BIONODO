@@ -12,6 +12,9 @@ import org.springframework.context.annotation.Configuration;
 import java.util.List;
 
 @Configuration
+/**
+ * Conecta el caso de uso principal del microservicio de progreso.
+ */
 public class ProgressUseCaseConfig {
 
     @Bean

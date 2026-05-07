@@ -4,6 +4,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
 
+/**
+ * Repositorio JPA para consultar y guardar nodos del mapa.
+ */
 public interface NodoMapaDataJpaRepository extends JpaRepository<NodoMapaData, Long> {
 
     Optional<NodoMapaData> findByCodigoNodo(String codigoNodo);

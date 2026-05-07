@@ -4,14 +4,17 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-//SIEMPRE DEBEN IR ESTAS ETIQUETAS
-@AllArgsConstructor //CREACION DEL CONSTRUCTOR
+/**
+ * Representa a una persona registrada en la plataforma.
+ *
+ * Aqui se guardan los datos basicos que el sistema usa
+ * para identificar al usuario y permitir su acceso.
+ */
+@AllArgsConstructor
 @NoArgsConstructor
-@Setter //MODIFICA ATRIBUTO
-@Getter //OBTENER ATRIBUTO
+@Setter
+@Getter
 public class Usuario {
-
-    //Atributos
     private String email;
     private String nombre;
     private String apellido;

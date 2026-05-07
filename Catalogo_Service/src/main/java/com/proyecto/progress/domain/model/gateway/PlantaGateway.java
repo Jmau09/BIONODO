@@ -3,6 +3,9 @@ package com.proyecto.progress.domain.model.gateway;
 import com.proyecto.progress.domain.model.Planta;
 import java.util.List;
 
+/**
+ * Define las operaciones basicas para trabajar con plantas.
+ */
 public interface PlantaGateway {
 
     Planta guardarPlanta(Planta planta);

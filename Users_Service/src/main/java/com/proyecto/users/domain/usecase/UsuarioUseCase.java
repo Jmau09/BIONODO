@@ -13,19 +13,21 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 
-//logica de negocio
-//no agregar dependencias ni etiquetas
+/**
+ * Reune la logica principal del manejo de usuarios.
+ *
+ * En esta clase se validan datos, se protege la contrasena y se
+ * decide como debe responder el sistema antes de usar la base de datos.
+ */
 @RequiredArgsConstructor
-
-
 public class UsuarioUseCase {
-//Guardar,eliminar, buscar (van a ser el caso de uso y sera la logica de negocio)
-
-    //no se puede contectar la BD en la infraestructura
     private final UsuarioGateway usuarioGateway;
     private final EncrypterGateway encrypterGateway;
 
 
+    /**
+     * Valida la informacion del usuario y lo guarda si cumple las reglas.
+     */
     public String guardarUsuario(Usuario usuario){
         if (usuario.getEmail() == null || usuario.getEmail().trim().isEmpty()){
             return "El email es obligatorio";
@@ -60,19 +62,9 @@ public class UsuarioUseCase {
         return "Usuario guardado correctamente";
     }
 
-    //public Usuario guardarUsuario(Usuario usuario) {
-
-    //si da error, en los logs aparece ese mensaje
-    //  if (usuario.getEmail() == null && usuario.getPassword() == null) {
-    //Arrojar excepciones
-    //    throw new NullPointerException("Ojo con eso manito - guardarUsuario");
-    //}
-    //usuario.setPassword(encrypterGateway.encrypt(usuario.getPassword()));
-    //return usuarioGateway.guardar(usuario);
-//        Forma 2
-//        String cpasswordEncrypt = encrypterGateway.encrypt(usuario.getPassword());
-//        usuario.setPassword(cpasswordEncrypt);
-
+    /**
+     * Busca un usuario usando su correo.
+     */
     public Usuario buscarPorIdUsuario(String email) {
         try {
             Usuario usuario = usuarioGateway.buscarPorEmail(email);
@@ -84,6 +76,9 @@ public class UsuarioUseCase {
     }
 
 
+    /**
+     * Elimina un usuario solo si ya existe en el sistema.
+     */
     public void eliminarUsuario(String email) {
         try{
             Usuario usuario = usuarioGateway.buscarPorEmail(email);
@@ -98,6 +93,10 @@ public class UsuarioUseCase {
     }
 
 
+    /**
+     * Actualiza los datos de un usuario y conserva la contrasena anterior
+     * cuando no se envia una nueva.
+     */
     public Usuario actualizarUsuario(Usuario usuario) {
         if (usuario.getEmail() == null || usuario.getEmail().trim().isEmpty()) {
             throw new EmailEmptyException("El email es obligatorio para actualizar");
@@ -126,7 +125,9 @@ public class UsuarioUseCase {
     }
 
 
-
+    /**
+     * Verifica si un usuario puede iniciar sesion con sus credenciales.
+     */
     public String loginUsuario(String email, String password) {
 
         Usuario usuarioLogueado = usuarioGateway.buscarPorEmail(email);
@@ -147,6 +148,9 @@ public class UsuarioUseCase {
     }
 
 
+    /**
+     * Devuelve la lista completa de usuarios registrados.
+     */
     public List<Usuario> listarUsuarios() {
         return usuarioGateway.listarUsuarios();
     }

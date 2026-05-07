@@ -7,25 +7,27 @@ import lombok.Setter;
 
 import java.util.List;
 
-//SIEMPRE DEBEN IR ESTAS ETIQUETAS
-@AllArgsConstructor //CREACION DEL CONSTRUCTOR
+/**
+ * Representa una planta registrada en el sistema.
+ *
+ * Este objeto guarda la informacion botanica y visual que luego
+ * se muestra en el catalogo y en los nodos del mapa.
+ */
+@AllArgsConstructor
 @NoArgsConstructor
-@Setter //MODIFICA ATRIBUTO
-@Getter //OBTENER ATRIBUTO
-
+@Setter
+@Getter
 public class Planta {
-
-        //Atributos
-        private Long id;
-        private String nombreCientifico;
-        private String nombreComun;
-        private String morfologia;
-        private String origen;
-        private String tipoDeReproduccion;
-        private String biodiversidad;
-        private String beneficiosAmbientales;
-        private String recomendacionesDeCuidado;
-        private List<String> fotos;
+    private Long id;
+    private String nombreCientifico;
+    private String nombreComun;
+    private String morfologia;
+    private String origen;
+    private String tipoDeReproduccion;
+    private String biodiversidad;
+    private String beneficiosAmbientales;
+    private String recomendacionesDeCuidado;
+    private List<String> fotos;
 
 }
 

@@ -8,12 +8,21 @@ import com.proyecto.users.domain.model.gateway.AdminGateway;
 import com.proyecto.users.domain.model.gateway.EncrypterGateway;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Reune la logica principal del manejo de administradores.
+ *
+ * Aqui se validan datos, se protege la contrasena y se decide
+ * que hacer antes de guardar o consultar informacion.
+ */
 @RequiredArgsConstructor
 public class AdminUseCase {
 
     private final AdminGateway adminGateway;
     private final EncrypterGateway encrypterGateway;
 
+    /**
+     * Revisa los datos del administrador y lo guarda si todo esta correcto.
+     */
     public String guadarAdmin(Admin admin) {
         if (admin.getEmail() == null || admin.getEmail().trim().isEmpty()) {
             return "El email es obligatorio";
@@ -33,6 +42,9 @@ public class AdminUseCase {
         return "Admin guardado correctamente";
     }
 
+    /**
+     * Busca un administrador a partir de su correo.
+     */
     public Admin buscarAdmin (String email) {
         try {
             Admin admin = adminGateway.buscarPorEmail(email);
@@ -43,6 +55,9 @@ public class AdminUseCase {
         }
     }
 
+    /**
+     * Elimina un administrador solo si ya existe en el sistema.
+     */
     public void eliminarAdmin(String email) {
         try{
             Admin admin= adminGateway.buscarPorEmail(email);
@@ -57,6 +72,9 @@ public class AdminUseCase {
     }
 
 
+    /**
+     * Verifica si el administrador puede iniciar sesion.
+     */
     public String loginAdmin(String email, String password) {
 
         Admin adminLogueado = adminGateway.buscarPorEmail(email);

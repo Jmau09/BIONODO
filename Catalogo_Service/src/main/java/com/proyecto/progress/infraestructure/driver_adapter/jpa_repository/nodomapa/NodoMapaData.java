@@ -10,6 +10,9 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+/**
+ * Representa un nodo del mapa tal como queda guardado en la base de datos.
+ */
 public class NodoMapaData {
 
     @Id

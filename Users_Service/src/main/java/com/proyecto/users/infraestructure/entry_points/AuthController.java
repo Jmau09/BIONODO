@@ -15,13 +15,23 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@RestController //indica que esta clase es un controlador, y se van a crear APIs que se van a exponer
-@RequestMapping("/api/proyecto/auth") //parametrizar URLs
+/**
+ * Maneja el inicio de sesion de usuarios y administradores.
+ *
+ * Su trabajo es recibir las credenciales y pedirle a la logica
+ * del sistema que confirme si la persona puede entrar.
+ */
+@RestController
+@RequestMapping("/api/proyecto/auth")
 @RequiredArgsConstructor
 public class AuthController {
+
     private final UsuarioUseCase usuarioUseCase;
     private final AdminUseCase adminUseCase;
 
+    /**
+     * Valida el ingreso de un usuario comun.
+     */
     @PostMapping("/loginUsuario")
     public ResponseEntity<String> loginUsuario(@RequestBody UsuarioData usuarioData) {
         try {
@@ -29,28 +39,28 @@ public class AuthController {
                     usuarioData.getEmail(),
                     usuarioData.getPassword()
             );
-            return ResponseEntity.ok(respuesta); // Credenciales correctas
+            return ResponseEntity.ok(respuesta);
         } catch (UserNotFoundException | IncorrectCredentialsException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+            return ResponseEntity.ok(e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Error al procesar la solicitud");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al procesar la solicitud");
         }
     }
 
-
-
+    /**
+     * Valida el ingreso de un administrador.
+     */
     @PostMapping("/loginAdmin")
     public ResponseEntity<String> loginAdmin(@RequestBody AdminData adminData) {
         try {
             String respuesta = adminUseCase.loginAdmin(adminData.getEmail(), adminData.getPassword());
-            return ResponseEntity.ok(respuesta); // Credenciales correctas
+            return ResponseEntity.ok(respuesta);
         } catch (AdminNotFoundException | IncorrectCredentialsException e) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
+            return ResponseEntity.ok(e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Error al procesar la solicitud");
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al procesar la solicitud");
         }
     }
-
 }
-
-

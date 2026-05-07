@@ -11,6 +11,9 @@ import java.util.List;
 @NoArgsConstructor
 @Table(name = "planta")
 @Data
+/**
+ * Representa una planta tal como queda guardada en la base de datos.
+ */
 public class PlantaData {
 
     @Id

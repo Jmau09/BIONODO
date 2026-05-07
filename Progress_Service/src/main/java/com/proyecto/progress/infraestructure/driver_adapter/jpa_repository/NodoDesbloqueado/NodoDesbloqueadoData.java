@@ -18,6 +18,9 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Representa un nodo desbloqueado tal como queda guardado en la base de datos.
+ */
 public class NodoDesbloqueadoData {
 
     @Id

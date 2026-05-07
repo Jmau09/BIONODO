@@ -5,6 +5,9 @@ import com.proyecto.progress.infraestructure.driver_adapter.jpa_repository.insig
 import org.springframework.stereotype.Component;
 
 @Component
+/**
+ * Convierte datos entre el modelo del sistema y la entidad de insignia.
+ */
 public class MapperInsignia {
 
     public Insignia toInsignia(InsigniaData data) {

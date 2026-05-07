@@ -9,6 +9,11 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * Representa un nodo que ya fue recorrido por un usuario.
+ *
+ * Este objeto permite guardar quien lo desbloqueo y en que momento.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

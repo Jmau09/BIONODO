@@ -7,7 +7,9 @@ import com.proyecto.progress.domain.exceptions.NodoMapaNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+@RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(CodigoNodoEmptyException.class)
     public ResponseEntity<String> handleCodigoNodoEmptyException(CodigoNodoEmptyException ex){
@@ -24,5 +26,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(NodoMapaNotFoundException.class)
     public ResponseEntity<String> handleNodoMapaNotFoundException(NodoMapaNotFoundException ex){
         return ResponseEntity.status(HttpStatus.OK).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<String> handleGeneralException(Exception ex){
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("Error interno en el servidor: " + ex.getMessage());
     }
 }

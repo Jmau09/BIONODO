@@ -10,6 +10,9 @@ import lombok.RequiredArgsConstructor;
 import java.util.List;
 
 @RequiredArgsConstructor
+/**
+ * Reune la logica principal relacionada con las insignias.
+ */
 public class InsigniaUseCase {
 
     private final InsigniaGateway insigniaGateway;

@@ -11,6 +11,9 @@ import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
+/**
+ * Conecta la logica de nodos desbloqueados con la base de datos.
+ */
 public class NodoDesbloqueadoDataGatewayImpl implements NodoDesbloqueadoGateway {
 
     private final NodoDesbloqueadoRepository repository;

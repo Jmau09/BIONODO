@@ -6,6 +6,9 @@ import com.proyecto.progress.infraestructure.driver_adapter.jpa_repository.NodoD
 import org.springframework.stereotype.Component;
 
 @Component
+/**
+ * Convierte datos entre el modelo del sistema y la entidad de nodo desbloqueado.
+ */
 public class NodoDesbloqueadoMapper {
 
     public NodoDesbloqueado toDomain(NodoDesbloqueadoData data) {

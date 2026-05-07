@@ -12,12 +12,21 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+/**
+ * Reune la logica principal relacionada con los nodos del mapa.
+ *
+ * Aqui se revisa que cada nodo tenga datos completos y que la planta
+ * asociada exista antes de guardar o actualizar informacion.
+ */
 @RequiredArgsConstructor
 public class NodoMapaUseCase {
 
     private final NodoMapaGateway nodoMapaGateway;
     private final PlantaGateway plantaGateway;
 
+    /**
+     * Valida y guarda un nuevo nodo del mapa.
+     */
     public String guardarNodoMapa(NodoMapa nodoMapa) {
 
         if (nodoMapa.getCodigoNodo() == null || nodoMapa.getCodigoNodo().trim().isEmpty()) {
@@ -63,10 +72,16 @@ public class NodoMapaUseCase {
         return "NodoMapa guardado correctamente";
     }
 
+    /**
+     * Busca un nodo usando su identificador interno.
+     */
     public NodoMapa buscarPorId(Long id) {
         return nodoMapaGateway.buscarPorId(id);
     }
 
+    /**
+     * Busca un nodo usando el codigo visible en el sistema.
+     */
     public NodoMapa buscarPorCodigoNodo(String codigoNodo) {
         if (codigoNodo == null || codigoNodo.trim().isEmpty()) {
             return null;
@@ -75,6 +90,9 @@ public class NodoMapaUseCase {
         return nodoMapaGateway.buscarPorCodigoNodo(codigoNodo.trim());
     }
 
+    /**
+     * Actualiza un nodo ya existente y revisa que la planta asociada exista.
+     */
     public NodoMapa actualizarNodoMapa(NodoMapa nodoMapa) {
 
         if (nodoMapa.getId() == null) {
@@ -122,6 +140,9 @@ public class NodoMapaUseCase {
         return nodoMapaGateway.actualizarNodoMapa(nodoMapa);
     }
 
+    /**
+     * Elimina un nodo del mapa si ya existe.
+     */
     public String eliminarNodoMapa(Long id) {
 
         if (id == null) {
@@ -139,6 +160,9 @@ public class NodoMapaUseCase {
         return "NodoMapa eliminado correctamente";
     }
 
+    /**
+     * Devuelve todos los nodos registrados.
+     */
     public List<NodoMapa> listarNodosMapa() {
         return nodoMapaGateway.listarNodosMapa();
     }

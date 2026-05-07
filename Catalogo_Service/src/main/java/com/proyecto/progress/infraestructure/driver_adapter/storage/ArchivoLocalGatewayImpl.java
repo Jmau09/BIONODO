@@ -13,6 +13,9 @@ import java.util.UUID;
 
 @Component
 @ConditionalOnProperty(name = "storage.provider", havingValue = "local", matchIfMissing = true)
+/**
+ * Guarda archivos dentro del mismo servidor.
+ */
 public class ArchivoLocalGatewayImpl implements ArchivoGateway {
 
     private final Path root;

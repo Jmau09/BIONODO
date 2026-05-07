@@ -12,6 +12,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
+/**
+ * Expone las rutas para crear, buscar, actualizar y listar plantas.
+ *
+ * Esta clase recibe peticiones del front y las envia a la logica
+ * principal encargada del catalogo botanico.
+ */
 @RestController
 @RequestMapping("/api/proyecto/planta")
 @RequiredArgsConstructor
@@ -20,64 +26,84 @@ public class PlantaController {
     private final PlantaUseCase plantaUseCase;
     private final MapperPlanta mapperPlanta;
 
+    /**
+     * Guarda una planta cuando llega en formato JSON.
+     */
     @PostMapping("/save")
     public ResponseEntity<String> savePlanta(@RequestBody PlantaData plantaData) {
-        Planta planta = mapperPlanta.toPlanta(plantaData);
-        String resultado = plantaUseCase.guardarPlanta(planta);
-
-        if (resultado.startsWith("Planta guardada")) {
-            return new ResponseEntity<>(resultado, HttpStatus.OK);
+        try {
+            Planta planta = mapperPlanta.toPlanta(plantaData);
+            String resultado = plantaUseCase.guardarPlanta(planta);
+            return ResponseEntity.ok(resultado);
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al guardar la planta");
         }
-
-        return new ResponseEntity<>(resultado, HttpStatus.BAD_REQUEST);
     }
 
+    /**
+     * Busca una planta por su nombre cientifico.
+     */
     @GetMapping("/buscar/{nombreCientifico}")
     public ResponseEntity<Planta> buscarPorNombreCientifico(@PathVariable String nombreCientifico) {
         try {
             Planta plantaEncontrada = plantaUseCase.buscarPorNombre(nombreCientifico);
-
             if (plantaEncontrada != null) {
                 return ResponseEntity.ok(plantaEncontrada);
             }
-
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.ok().build();
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
+    /**
+     * Elimina una planta existente.
+     */
     @DeleteMapping("/eliminar/{nombreCientifico}")
     public ResponseEntity<String> eliminarPlanta(@PathVariable String nombreCientifico) {
         try {
             plantaUseCase.eliminarPlanta(nombreCientifico);
             return ResponseEntity.ok("Planta eliminada exitosamente");
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok("Error al eliminar la planta: " + e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Error al eliminar la planta: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al eliminar la planta");
         }
     }
 
+    /**
+     * Actualiza una planta usando la informacion enviada desde el front.
+     */
     @PutMapping("/update")
     public ResponseEntity<String> updatePlanta(@RequestBody PlantaData plantaData) {
         try {
             Planta planta = mapperPlanta.toPlanta(plantaData);
             plantaUseCase.actualizarPlanta(planta);
             return ResponseEntity.ok("Planta actualizada exitosamente");
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok("Error al actualizar la planta: " + e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Error al actualizar la planta: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al actualizar la planta");
         }
     }
 
+    /**
+     * Devuelve el listado completo de plantas.
+     */
     @GetMapping("/listar")
     public ResponseEntity<List<Planta>> listarPlantas() {
         return ResponseEntity.ok(plantaUseCase.listarPlantas());
-
-
     }
 
+    /**
+     * Guarda una planta y tambien sus imagenes cuando llegan como formulario.
+     */
     @PostMapping(value = "/saveimg", consumes = "multipart/form-data")
     public ResponseEntity<String> savePlantaConImagenes(
             @RequestParam String nombreCientifico,
@@ -114,12 +140,12 @@ public class PlantaController {
             }
 
             String resultado = plantaUseCase.guardarPlanta(planta, contenidos, nombres);
-
             return ResponseEntity.ok(resultado);
-
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok("Error al guardar la planta con imagenes: " + e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body("Error al guardar la planta con imágenes: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al guardar la planta con imagenes");
         }
     }
 }

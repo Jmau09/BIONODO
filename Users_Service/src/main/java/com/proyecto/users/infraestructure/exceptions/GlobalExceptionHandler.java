@@ -11,7 +11,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(EmailEmptyException.class)
     public ResponseEntity<String> handleEmailEmptyException(EmailEmptyException ex) {
         return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
+                .status(HttpStatus.OK)
                 .body(ex.getMessage());
     }
     @ExceptionHandler(IncorrectCredentialsException.class)

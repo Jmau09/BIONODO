@@ -5,6 +5,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Representa un punto del mapa relacionado con una planta.
+ *
+ * Sirve para ubicar especies dentro del campus y conectar el
+ * recorrido fisico con la informacion digital.
+ */
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter

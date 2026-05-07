@@ -10,12 +10,21 @@ import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 
+/**
+ * Reune la logica principal relacionada con las plantas.
+ *
+ * Aqui se validan los datos, se guardan imagenes y se decide
+ * como responder antes de usar la base de datos.
+ */
 @RequiredArgsConstructor
 public class PlantaUseCase {
 
     private final PlantaGateway plantaGateway;
     private final ArchivoGateway archivoGateway;
 
+    /**
+     * Valida la informacion de una planta y la guarda si todo esta correcto.
+     */
     public String guardarPlanta(Planta planta) {
 
         if (planta.getNombreCientifico() == null || planta.getNombreCientifico().trim().isEmpty()) {
@@ -53,6 +62,9 @@ public class PlantaUseCase {
         return "Planta guardada correctamente";
     }
 
+    /**
+     * Guarda una planta junto con las imagenes que llegan desde el formulario.
+     */
     public String guardarPlanta(Planta planta, List<byte[]> imagenes, List<String> nombresOriginales) {
         List<String> rutas = new java.util.ArrayList<>();
 
@@ -70,6 +82,9 @@ public class PlantaUseCase {
         return guardarPlanta(planta);
     }
 
+    /**
+     * Busca una planta por su nombre cientifico.
+     */
     public Planta buscarPorNombre(String nombreCientifico) {
         try {
             return plantaGateway.buscarPorNombreCientifico(nombreCientifico);
@@ -79,6 +94,9 @@ public class PlantaUseCase {
         }
     }
 
+    /**
+     * Elimina una planta y tambien sus imagenes asociadas.
+     */
     public void eliminarPlanta(String nombreCientifico) {
         Planta planta = plantaGateway.buscarPorNombreCientifico(nombreCientifico);
 
@@ -95,6 +113,9 @@ public class PlantaUseCase {
         plantaGateway.eliminarPorNombreCientifico(nombreCientifico);
     }
 
+    /**
+     * Actualiza una planta ya existente.
+     */
     public Planta actualizarPlanta(Planta planta) {
         if (planta.getNombreCientifico() == null || planta.getNombreCientifico().trim().isEmpty()) {
             throw new PlantaNotFoundException("El nombre científico es obligatorio para actualizar");
@@ -111,6 +132,9 @@ public class PlantaUseCase {
         return plantaGateway.actualizarPlanta(planta);
     }
 
+    /**
+     * Devuelve todas las plantas registradas.
+     */
     public List<Planta> listarPlantas() {
         return plantaGateway.listarPlantas();
     }

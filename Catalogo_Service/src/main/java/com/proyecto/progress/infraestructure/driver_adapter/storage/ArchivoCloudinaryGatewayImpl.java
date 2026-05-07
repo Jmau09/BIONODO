@@ -22,6 +22,9 @@ import java.util.UUID;
 
 @Component
 @ConditionalOnProperty(name = "storage.provider", havingValue = "cloudinary")
+/**
+ * Guarda archivos en Cloudinary.
+ */
 public class ArchivoCloudinaryGatewayImpl implements ArchivoGateway {
 
     private static final String CRLF = "\r\n";

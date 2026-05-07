@@ -6,6 +6,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestTemplate;
 
 @Configuration
+/**
+ * Crea la herramienta usada para llamar otros microservicios.
+ */
 public class RestTemplateConfig {
 
     @Bean

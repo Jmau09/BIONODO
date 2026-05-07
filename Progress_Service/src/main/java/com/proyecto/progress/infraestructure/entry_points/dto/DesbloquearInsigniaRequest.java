@@ -6,6 +6,9 @@ import lombok.Setter;
 
 @Getter
 @Setter
+/**
+ * Representa los datos que llegan cuando se quiere registrar una insignia.
+ */
 public class DesbloquearInsigniaRequest {
 
     private String emailUsuario;

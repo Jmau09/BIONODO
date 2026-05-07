@@ -5,6 +5,9 @@ import com.proyecto.progress.infraestructure.driver_adapter.jpa_repository.plant
 import org.springframework.stereotype.Component;
 
 @Component
+/**
+ * Convierte datos entre el modelo del sistema y la entidad de planta.
+ */
 public class MapperPlanta {
 
     public Planta toPlanta(PlantaData plantaData) {

@@ -11,88 +11,96 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController //indica que esta clase es un controlador, y se van a crear APIs que se van a exponer
-@RequestMapping("/api/proyecto/usuario") //parametrizar URLs
-@RequiredArgsConstructor //crea constructores
+/**
+ * Expone las rutas del microservicio de usuarios.
+ *
+ * Esta clase recibe las peticiones del front y las convierte en acciones
+ * como guardar, buscar, actualizar o listar usuarios.
+ */
+@RestController
+@RequestMapping("/api/proyecto/usuario")
+@RequiredArgsConstructor
 public class UsuarioController {
-
-    //disparador
-    //las APIs las consume el front
-    //El front va conectado a un botòn
-    //el boton consume la api
 
     private final UsuarioUseCase usuarioUseCase;
     private final MapperUsuario mapperUsuario;
 
+    /**
+     * Crea un nuevo usuario con la informacion enviada desde el front.
+     */
     @PostMapping("/save")
     public ResponseEntity<String> saveUsuario(@RequestBody UsuarioData usuarioData) {
-        Usuario usuario = mapperUsuario.toUsuario(usuarioData);
-        String resultado = usuarioUseCase.guardarUsuario(usuario);
-
-        if (resultado.startsWith("Usuario guardado")) {
-            return new ResponseEntity<>(resultado, HttpStatus.OK);
+        try {
+            Usuario usuario = mapperUsuario.toUsuario(usuarioData);
+            String resultado = usuarioUseCase.guardarUsuario(usuario);
+            return ResponseEntity.ok(resultado);
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al guardar el usuario");
         }
-        if (resultado.contains("Ya existe un usuario" )) {
-            return new ResponseEntity<>(resultado, HttpStatus.OK);
-        }
-        return new ResponseEntity<>(resultado, HttpStatus.BAD_REQUEST);
     }
 
-
+    /**
+     * Busca un usuario por su correo.
+     */
     @GetMapping("buscar/{email}")
     public ResponseEntity<Usuario> buscarPorEmail(@PathVariable String email) {
         try {
             Usuario usuarioEncontrado = usuarioUseCase.buscarPorIdUsuario(email);
-
             if (usuarioEncontrado == null) {
-                return ResponseEntity.notFound().build();
+                return ResponseEntity.ok().build();
             }
             return ResponseEntity.ok(usuarioEncontrado);
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
-
+    /**
+     * Elimina un usuario usando el correo que llega en la URL.
+     */
     @DeleteMapping("/eliminar/{email}")
-    //que pase el obj por la URL, y no por un body
-    public ResponseEntity<String>eliminarUsuario(@PathVariable String email) {
+    public ResponseEntity<String> eliminarUsuario(@PathVariable String email) {
         try {
             Usuario usuario = usuarioUseCase.buscarPorIdUsuario(email);
             if (usuario == null) {
-                return ResponseEntity.status(HttpStatus.OK)
-                        .body("El usuario con el email:" + email + " no exite en la BD");
+                return ResponseEntity.ok("El usuario con el email:" + email + " no exite en la BD");
             }
             usuarioUseCase.eliminarUsuario(email);
-            //siempre se debe retornar un HTTP status
-            return ResponseEntity.ok().body("Usuario eliminado exitosamente");
+            return ResponseEntity.ok("Usuario eliminado exitosamente");
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok(e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al eliminar el usuario");
         }
-
     }
 
+    /**
+     * Actualiza los datos de un usuario ya registrado.
+     */
     @PutMapping("/update")
     public ResponseEntity<String> updateUsuario(@RequestBody UsuarioData usuarioData) {
-
-        Usuario usuario = mapperUsuario.toUsuario(usuarioData);
-        Usuario usuarioActualizado = usuarioUseCase.actualizarUsuario(usuario);
-
-        return ResponseEntity.ok("Usuario actualizado correctamente");
+        try {
+            Usuario usuario = mapperUsuario.toUsuario(usuarioData);
+            usuarioUseCase.actualizarUsuario(usuario);
+            return ResponseEntity.ok("Usuario actualizado correctamente");
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al actualizar el usuario");
+        }
     }
 
-
-
+    /**
+     * Devuelve la lista completa de usuarios registrados.
+     */
     @GetMapping("/listar")
     public ResponseEntity<List<Usuario>> listar() {
         return ResponseEntity.ok(usuarioUseCase.listarUsuarios());
     }
-
-
-
-
 }
-
-

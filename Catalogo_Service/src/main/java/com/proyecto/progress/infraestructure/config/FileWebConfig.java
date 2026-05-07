@@ -8,6 +8,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 @ConditionalOnProperty(name = "storage.provider", havingValue = "local", matchIfMissing = true)
+/**
+ * Expone archivos locales para que puedan verse desde la web.
+ */
 public class FileWebConfig implements WebMvcConfigurer {
 
     private final String uploadDir;

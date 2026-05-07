@@ -11,6 +11,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+/**
+ * Conecta los casos de uso del microservicio de catalogo.
+ */
 public class CatalogoUseCaseConfig {//por cada caso de uso se agrega eso
     @Bean //indicar a spring que esa clase es un componente
     //por cada caso de uso se agrega eso

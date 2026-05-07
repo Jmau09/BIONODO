@@ -4,6 +4,9 @@ import com.proyecto.progress.domain.model.Insignia;
 
 import java.util.List;
 
+/**
+ * Define las operaciones basicas para trabajar con insignias.
+ */
 public interface InsigniaGateway {
 
     Insignia guardarInsignia(Insignia insignia);

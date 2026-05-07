@@ -11,6 +11,9 @@ import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
+/**
+ * Conecta la logica de plantas con la base de datos.
+ */
 public class PlantaDataGatewayImpl implements PlantaGateway {
 
     private final MapperPlanta mapperPlanta;

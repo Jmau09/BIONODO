@@ -9,6 +9,9 @@ import org.springframework.web.client.RestTemplate;
 
 @Repository
 @RequiredArgsConstructor
+/**
+ * Permite que progreso consulte informacion del microservicio de catalogo.
+ */
 public class CatalogoGatewayImpl implements CatalogoGateway {
 
     private final RestTemplate restTemplate;

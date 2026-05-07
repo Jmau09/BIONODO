@@ -8,6 +8,11 @@ import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+/**
+ * Representa una insignia obtenida por un usuario.
+ *
+ * Sirve para guardar el logro alcanzado y la fecha en la que fue entregado.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

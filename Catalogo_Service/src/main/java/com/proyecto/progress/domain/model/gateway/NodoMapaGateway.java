@@ -4,6 +4,9 @@ import com.proyecto.progress.domain.model.NodoMapa;
 
 import java.util.List;
 
+/**
+ * Define las operaciones basicas para trabajar con nodos del mapa.
+ */
 public interface NodoMapaGateway {
 
     NodoMapa guardarNodoMapa(NodoMapa nodoMapa);

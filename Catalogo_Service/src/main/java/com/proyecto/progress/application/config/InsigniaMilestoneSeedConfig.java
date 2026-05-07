@@ -13,6 +13,9 @@ import java.nio.file.Paths;
 import java.util.List;
 
 @Configuration
+/**
+ * Deja listas las insignias base del sistema cuando el servicio inicia.
+ */
 public class InsigniaMilestoneSeedConfig {
 
     @Bean

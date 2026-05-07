@@ -15,6 +15,12 @@ import lombok.RequiredArgsConstructor;
 import java.time.LocalDateTime;
 import java.util.List;
 
+/**
+ * Reune la logica principal del progreso del usuario.
+ *
+ * Aqui se registra el avance del recorrido, se calculan porcentajes
+ * y se entregan insignias cuando el usuario cumple ciertos hitos.
+ */
 @RequiredArgsConstructor
 public class ProgressUseCase {
 
@@ -24,6 +30,9 @@ public class ProgressUseCase {
     private final int unlockStep;
     private final List<String> insigniaCodes;
 
+    /**
+     * Registra un nodo como desbloqueado para un usuario.
+     */
     public NodoDesbloqueado desbloquearNodo(String emailUsuario, String codigoNodo) {
 
         if (emailUsuario == null || emailUsuario.isBlank()) {
@@ -57,6 +66,9 @@ public class ProgressUseCase {
         return nodoGuardado;
     }
 
+    /**
+     * Registra una insignia manual cuando corresponde.
+     */
     public InsigniaDesbloqueada desbloquearInsignia(String emailUsuario, String codigoInsignia) {
 
         if (emailUsuario == null || emailUsuario.isBlank()) {
@@ -86,6 +98,9 @@ public class ProgressUseCase {
         return insigniaDesbloqueadaGateway.save(insignia);
     }
 
+    /**
+     * Devuelve los nodos que ya fueron desbloqueados por un usuario.
+     */
     public List<NodoDesbloqueado> obtenerNodosPorUsuario(String emailUsuario) {
 
         if (emailUsuario == null || emailUsuario.isBlank()) {
@@ -95,6 +110,9 @@ public class ProgressUseCase {
         return nodoDesbloqueadoGateway.findByEmailUsuario(emailUsuario);
     }
 
+    /**
+     * Devuelve las insignias que ya tiene un usuario.
+     */
     public List<InsigniaDesbloqueada> obtenerInsigniasPorUsuario(String emailUsuario) {
 
         if (emailUsuario == null || emailUsuario.isBlank()) {
@@ -104,6 +122,9 @@ public class ProgressUseCase {
         return insigniaDesbloqueadaGateway.findByEmailUsuario(emailUsuario);
     }
 
+    /**
+     * Calcula un resumen general del progreso del usuario.
+     */
     public ResumenProgreso obtenerResumen(String emailUsuario, int totalNodos) {
 
         if (emailUsuario == null || emailUsuario.isBlank()) {
@@ -132,6 +153,10 @@ public class ProgressUseCase {
         );
     }
 
+    /**
+     * Revisa si el usuario ya completo un nuevo hito y, si aplica,
+     * le entrega la insignia correspondiente.
+     */
     private void asignarInsigniasPorHitos(String emailUsuario, long totalDesbloqueados) {
         if (unlockStep <= 0 || insigniaCodes == null || insigniaCodes.isEmpty()) {
             return;

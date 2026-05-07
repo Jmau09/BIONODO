@@ -1,6 +1,5 @@
 package com.proyecto.progress.infraestructure.entry_points;
 
-
 import com.proyecto.progress.domain.model.InsigniaDesbloqueada;
 import com.proyecto.progress.domain.model.NodoDesbloqueado;
 import com.proyecto.progress.domain.model.ResumenProgreso;
@@ -15,6 +14,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Expone las rutas del microservicio de progreso.
+ *
+ * Esta clase recibe peticiones del front relacionadas con avance,
+ * insignias y resumen del recorrido de cada usuario.
+ */
 @RestController
 @RequestMapping("/api/proyecto/progreso")
 @RequiredArgsConstructor
@@ -22,6 +27,9 @@ public class ProgressController {
 
     private final ProgressUseCase progressUseCase;
 
+    /**
+     * Marca un nodo como desbloqueado para un usuario.
+     */
     @PostMapping("/nodo/desbloquear")
     public ResponseEntity<ApiResponse<NodoDesbloqueado>> desbloquearNodo(
             @RequestBody DesbloquearNodoRequest request) {
@@ -31,14 +39,18 @@ public class ProgressController {
                 request.getCodigoNodo()
         );
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new ApiResponse<>(
+        return ResponseEntity.ok(
+                new ApiResponse<>(
                         true,
                         "Nodo desbloqueado correctamente",
                         nodoDesbloqueado
-                ));
+                )
+        );
     }
 
+    /**
+     * Registra una insignia para un usuario.
+     */
     @PostMapping("/insignia/desbloquear")
     public ResponseEntity<ApiResponse<InsigniaDesbloqueada>> desbloquearInsignia(
             @RequestBody DesbloquearInsigniaRequest request) {
@@ -48,14 +60,18 @@ public class ProgressController {
                 request.getCodigoInsignia()
         );
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new ApiResponse<>(
+        return ResponseEntity.ok(
+                new ApiResponse<>(
                         true,
                         "Insignia desbloqueada correctamente",
                         insigniaDesbloqueada
-                ));
+                )
+        );
     }
 
+    /**
+     * Devuelve todos los nodos desbloqueados por un usuario.
+     */
     @GetMapping("/usuario/{emailUsuario}/nodos")
     public ResponseEntity<ApiResponse<List<NodoDesbloqueado>>> obtenerNodosPorUsuario(
             @PathVariable String emailUsuario) {
@@ -71,6 +87,9 @@ public class ProgressController {
         );
     }
 
+    /**
+     * Devuelve todas las insignias desbloqueadas por un usuario.
+     */
     @GetMapping("/usuario/{emailUsuario}/insignias")
     public ResponseEntity<ApiResponse<List<InsigniaDesbloqueada>>> obtenerInsigniasPorUsuario(
             @PathVariable String emailUsuario) {
@@ -86,6 +105,9 @@ public class ProgressController {
         );
     }
 
+    /**
+     * Devuelve un resumen general del avance del usuario.
+     */
     @GetMapping("/usuario/{emailUsuario}/resumen")
     public ResponseEntity<ApiResponse<ResumenProgreso>> obtenerResumen(
             @PathVariable String emailUsuario,
@@ -102,12 +124,29 @@ public class ProgressController {
         );
     }
 
+    /**
+     * Convierte errores simples en respuestas claras para el front.
+     */
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<ApiResponse<String>> handleRuntimeException(RuntimeException ex) {
-        return ResponseEntity.badRequest()
-                .body(new ApiResponse<>(
+        return ResponseEntity.ok(
+                new ApiResponse<>(
                         false,
                         ex.getMessage(),
+                        null
+                )
+        );
+    }
+
+    /**
+     * Devuelve 500 solo cuando ocurre un fallo interno inesperado.
+     */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiResponse<String>> handleGeneralException(Exception ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ApiResponse<>(
+                        false,
+                        "Error interno en el servidor: " + ex.getMessage(),
                         null
                 ));
     }

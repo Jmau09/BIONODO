@@ -10,6 +10,9 @@ import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
+/**
+ * Conecta la logica de nodos con la base de datos.
+ */
 public class NodoMapaDataGatewayImpl implements NodoMapaGateway {
 
     private final NodoMapaDataJpaRepository repository;

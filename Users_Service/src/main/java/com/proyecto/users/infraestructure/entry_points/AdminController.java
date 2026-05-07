@@ -13,8 +13,14 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@RestController //indica que esta clase es un controlador, y se van a crear APIs que se van a exponer
-@RequestMapping("/api/proyecto/admin") //parametrizar URLs
+/**
+ * Expone las rutas para administrar cuentas con permisos altos.
+ *
+ * Esta clase recibe peticiones del front y las convierte en acciones
+ * como guardar, buscar, eliminar administradores y consultar usuarios.
+ */
+@RestController
+@RequestMapping("/api/proyecto/admin")
 @RequiredArgsConstructor
 public class AdminController {
 
@@ -22,58 +28,65 @@ public class AdminController {
     private final UsuarioUseCase usuarioUseCase;
     private final MapperAdmin mapperAdmin;
 
+    /**
+     * Crea un nuevo administrador en el sistema.
+     */
     @PostMapping("/save")
     public ResponseEntity<String> saveAdmin(@RequestBody AdminData adminData) {
-        Admin admin = mapperAdmin.toAdmin(adminData);
-        String resultado = adminUseCase.guadarAdmin(admin);
-
-        if (resultado.startsWith("Admin guardado")) {
-            return new ResponseEntity<>(resultado, HttpStatus.OK);
+        try {
+            Admin admin = mapperAdmin.toAdmin(adminData);
+            String resultado = adminUseCase.guadarAdmin(admin);
+            return ResponseEntity.ok(resultado);
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok(e.getMessage());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al guardar el administrador");
         }
-        if (resultado.contains("Ya existe un admin" )) {
-            return new ResponseEntity<>(resultado, HttpStatus.OK);
-        }
-        return new ResponseEntity<>(resultado, HttpStatus.BAD_REQUEST);
     }
 
+    /**
+     * Busca un administrador usando su correo.
+     */
     @GetMapping("buscar/{email}")
     public ResponseEntity<Admin> buscarAdminPorEmail(@PathVariable String email) {
         try {
             Admin adminEncontrado = adminUseCase.buscarAdmin(email);
-
             if (adminEncontrado == null) {
-                return ResponseEntity.status(HttpStatus.OK).build();
+                return ResponseEntity.ok().build();
             }
             return ResponseEntity.ok(adminEncontrado);
         } catch (Exception e) {
             e.printStackTrace();
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
 
+    /**
+     * Elimina un administrador usando el correo enviado en la URL.
+     */
     @DeleteMapping("/eliminar/{email}")
-    //que pase el obj por la URL, y no por un body
-    public ResponseEntity<String>eliminarAdmin(@PathVariable String email) {
+    public ResponseEntity<String> eliminarAdmin(@PathVariable String email) {
         try {
             Admin admin = adminUseCase.buscarAdmin(email);
             if (admin == null) {
-                return ResponseEntity.status(HttpStatus.OK)
-                        .body("El admin con el email:" + email + " no exite en la BD");
+                return ResponseEntity.ok("El admin con el email:" + email + " no exite en la BD");
             }
             adminUseCase.eliminarAdmin(email);
-            //siempre se debe retornar un HTTP status
-            return ResponseEntity.ok().body("Admin eliminado exitosamente");
+            return ResponseEntity.ok("Admin eliminado exitosamente");
+        } catch (RuntimeException e) {
+            return ResponseEntity.ok(e.getMessage());
         } catch (Exception e) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Error interno al eliminar el administrador");
         }
     }
 
+    /**
+     * Lista los usuarios para apoyo del panel administrativo.
+     */
     @GetMapping("/usuarios")
     public List<Usuario> listarUsuarios() {
         return usuarioUseCase.listarUsuarios();
     }
-
-
-
 }

@@ -18,6 +18,9 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+/**
+ * Representa una insignia obtenida tal como queda guardada en la base de datos.
+ */
 public class InsigniaDesbloqueadaData {
 
     @Id

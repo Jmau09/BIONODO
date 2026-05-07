@@ -10,6 +10,9 @@ import java.util.List;
 
 @Repository
 @RequiredArgsConstructor
+/**
+ * Conecta la logica de insignias con la base de datos.
+ */
 public class InsigniaDataGatewayImpl implements InsigniaGateway {
 
     private final InsigniaDataJpaRepository repository;

@@ -6,6 +6,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Resume el estado general del avance de un usuario.
+ *
+ * Aqui se concentra la informacion mas importante del recorrido:
+ * cuantos nodos lleva, cuanto ha avanzado y cuantas insignias tiene.
+ */
 @Getter
 @Setter
 @NoArgsConstructor
