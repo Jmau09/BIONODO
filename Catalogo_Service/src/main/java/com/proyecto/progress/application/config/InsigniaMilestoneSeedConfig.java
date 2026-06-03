@@ -38,11 +38,46 @@ public class InsigniaMilestoneSeedConfig {
                 insignia.setCodigoInsignia(seed.code());
                 insignia.setNombre(seed.name());
                 insignia.setDescripcion(seed.description());
-                insignia.setImagenUrl(seed.imageUrl());
+                insignia.setImagenUrl(
+                        resolverImagenInicial(seed, archivoGateway, storageProvider, uploadDir)
+                );
 
                 insigniaGateway.guardarInsignia(insignia);
             }
         };
+    }
+
+    /**
+     * Cuando la BD esta vacia y el servicio usa Cloudinary, sube la imagen base
+     * de la insignia para guardar una URL publica desde el primer arranque.
+     */
+    private String resolverImagenInicial(
+            MilestoneBadgeSeed seed,
+            ArchivoGateway archivoGateway,
+            String storageProvider,
+            String uploadDir
+    ) {
+        if (!"cloudinary".equalsIgnoreCase(storageProvider)) {
+            return seed.imageUrl();
+        }
+
+        try {
+            Path rutaLocal = construirRutaLocal(seed.imageUrl(), uploadDir);
+
+            if (!Files.exists(rutaLocal)) {
+                return seed.imageUrl();
+            }
+
+            String nombreArchivo = rutaLocal.getFileName().toString();
+            return archivoGateway.guardarArchivo(
+                    Files.readAllBytes(rutaLocal),
+                    nombreArchivo,
+                    "insignias"
+            );
+        } catch (Exception e) {
+            System.err.println("No se pudo cargar la imagen base de la insignia " + seed.code() + ": " + e.getMessage());
+            return seed.imageUrl();
+        }
     }
 
     private void migrarInsigniaLegacySiAplica(
@@ -62,8 +97,7 @@ public class InsigniaMilestoneSeedConfig {
         }
 
         try {
-            String nombreArchivo = seed.imageUrl().substring(seed.imageUrl().lastIndexOf('/') + 1);
-            Path rutaLocal = Paths.get(uploadDir).resolve("insignias").resolve(nombreArchivo);
+            Path rutaLocal = construirRutaLocal(seed.imageUrl(), uploadDir);
 
             if (!Files.exists(rutaLocal)) {
                 return;
@@ -71,7 +105,7 @@ public class InsigniaMilestoneSeedConfig {
 
             String nuevaRuta = archivoGateway.guardarArchivo(
                     Files.readAllBytes(rutaLocal),
-                    nombreArchivo,
+                    rutaLocal.getFileName().toString(),
                     "insignias"
             );
 
@@ -80,6 +114,14 @@ public class InsigniaMilestoneSeedConfig {
         } catch (Exception e) {
             System.err.println("No se pudo migrar la insignia legacy " + existente.getCodigoInsignia() + ": " + e.getMessage());
         }
+    }
+
+    /**
+     * Convierte la ruta publica guardada en el seed a la ruta fisica del archivo.
+     */
+    private Path construirRutaLocal(String imageUrl, String uploadDir) {
+        String nombreArchivo = imageUrl.substring(imageUrl.lastIndexOf('/') + 1);
+        return Paths.get(uploadDir).resolve("insignias").resolve(nombreArchivo);
     }
 
     private static final List<MilestoneBadgeSeed> MILESTONE_BADGES = List.of(
