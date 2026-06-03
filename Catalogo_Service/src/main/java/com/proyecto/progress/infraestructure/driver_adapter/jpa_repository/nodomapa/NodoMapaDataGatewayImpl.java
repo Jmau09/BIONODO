@@ -39,6 +39,13 @@ public class NodoMapaDataGatewayImpl implements NodoMapaGateway {
     }
 
     @Override
+    public NodoMapa buscarPorNombreCientificoPlanta(String nombreCientificoPlanta) {
+        return repository.findByNombreCientificoPlantaIgnoreCase(nombreCientificoPlanta)
+                .map(mapperNodoMapa::toNodoMapa)
+                .orElse(null);
+    }
+
+    @Override
     public NodoMapa actualizarNodoMapa(NodoMapa nodoMapa) {
         NodoMapaData data = mapperNodoMapa.toData(nodoMapa);
         return mapperNodoMapa.toNodoMapa(repository.save(data));

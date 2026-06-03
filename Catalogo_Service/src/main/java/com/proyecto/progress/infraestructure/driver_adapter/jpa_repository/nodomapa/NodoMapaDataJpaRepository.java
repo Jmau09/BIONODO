@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface NodoMapaDataJpaRepository extends JpaRepository<NodoMapaData, Long> {
 
     Optional<NodoMapaData> findByCodigoNodo(String codigoNodo);
+
+    Optional<NodoMapaData> findByNombreCientificoPlantaIgnoreCase(String nombreCientificoPlanta);
 }

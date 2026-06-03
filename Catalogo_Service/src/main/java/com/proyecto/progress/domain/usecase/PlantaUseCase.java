@@ -3,8 +3,10 @@ package com.proyecto.progress.domain.usecase;
 import com.proyecto.progress.domain.exceptions.PlantaAlreadyExistException;
 import com.proyecto.progress.domain.exceptions.PlantaEmptyException;
 import com.proyecto.progress.domain.exceptions.PlantaNotFoundException;
+import com.proyecto.progress.domain.model.NodoMapa;
 import com.proyecto.progress.domain.model.Planta;
 import com.proyecto.progress.domain.model.gateway.ArchivoGateway;
+import com.proyecto.progress.domain.model.gateway.NodoMapaGateway;
 import com.proyecto.progress.domain.model.gateway.PlantaGateway;
 import lombok.RequiredArgsConstructor;
 
@@ -21,6 +23,7 @@ public class PlantaUseCase {
 
     private final PlantaGateway plantaGateway;
     private final ArchivoGateway archivoGateway;
+    private final NodoMapaGateway nodoMapaGateway;
 
     /**
      * Valida la informacion de una planta y la guarda si todo esta correcto.
@@ -28,25 +31,25 @@ public class PlantaUseCase {
     public String guardarPlanta(Planta planta) {
 
         if (planta.getNombreCientifico() == null || planta.getNombreCientifico().trim().isEmpty()) {
-            throw new PlantaEmptyException("El nombre científico es obligatorio");
+            throw new PlantaEmptyException("El nombre cientifico es obligatorio");
         }
         if (planta.getNombreComun() == null || planta.getNombreComun().trim().isEmpty()) {
-            throw new PlantaEmptyException("El campo nombre común es obligatorio");
+            throw new PlantaEmptyException("El campo nombre comun es obligatorio");
         }
         if (planta.getMorfologia() == null || planta.getMorfologia().trim().isEmpty()) {
-            throw new PlantaEmptyException("El campo morfología es obligatorio") ;
+            throw new PlantaEmptyException("El campo morfologia es obligatorio");
         }
         if (planta.getOrigen() == null || planta.getOrigen().trim().isEmpty()) {
             throw new PlantaEmptyException("El campo origen es obligatorio");
         }
         if (planta.getTipoDeReproduccion() == null || planta.getTipoDeReproduccion().trim().isEmpty()) {
-            throw new PlantaEmptyException("El campo tipo de reproducción es obligatorio");
+            throw new PlantaEmptyException("El campo tipo de reproduccion es obligatorio");
         }
         if (planta.getBiodiversidad() == null || planta.getBiodiversidad().trim().isEmpty()) {
             throw new PlantaEmptyException("El campo biodiversidad es obligatorio");
         }
         if (planta.getBeneficiosAmbientales() == null || planta.getBeneficiosAmbientales().trim().isEmpty()) {
-            throw new PlantaEmptyException("El campo beneficios ambientales es obligatorio") ;
+            throw new PlantaEmptyException("El campo beneficios ambientales es obligatorio");
         }
         if (planta.getRecomendacionesDeCuidado() == null || planta.getRecomendacionesDeCuidado().trim().isEmpty()) {
             throw new PlantaEmptyException("El campo recomendaciones de cuidado es obligatorio");
@@ -54,7 +57,7 @@ public class PlantaUseCase {
 
         Planta existente = plantaGateway.buscarPorNombreCientifico(planta.getNombreCientifico());
         if (existente != null) {
-            throw new PlantaAlreadyExistException("Ya existe una planta con ese nombre científico");
+            throw new PlantaAlreadyExistException("Ya existe una planta con ese nombre cientifico");
         }
 
         plantaGateway.guardarPlanta(planta);
@@ -72,8 +75,9 @@ public class PlantaUseCase {
             for (int i = 0; i < imagenes.size(); i++) {
                 String rutaImagen = archivoGateway.guardarArchivo(
                         imagenes.get(i),
-                        nombresOriginales.get(i)
-                        ,"plantas");
+                        nombresOriginales.get(i),
+                        "plantas"
+                );
                 rutas.add(rutaImagen);
             }
         }
@@ -101,7 +105,14 @@ public class PlantaUseCase {
         Planta planta = plantaGateway.buscarPorNombreCientifico(nombreCientifico);
 
         if (planta == null) {
-            throw new PlantaNotFoundException("No existe planta con el nombre científico: " + nombreCientifico);
+            throw new PlantaNotFoundException("No existe planta con el nombre cientifico: " + nombreCientifico);
+        }
+
+        NodoMapa nodoAsociado = nodoMapaGateway.buscarPorNombreCientificoPlanta(nombreCientifico);
+        if (nodoAsociado != null) {
+            throw new IllegalStateException(
+                    "La planta esta asociada al nodo " + nodoAsociado.getCodigoNodo() + ". Primero elimina ese nodo."
+            );
         }
 
         if (planta.getFotos() != null && !planta.getFotos().isEmpty()) {
@@ -118,7 +129,7 @@ public class PlantaUseCase {
      */
     public Planta actualizarPlanta(Planta planta) {
         if (planta.getNombreCientifico() == null || planta.getNombreCientifico().trim().isEmpty()) {
-            throw new PlantaNotFoundException("El nombre científico es obligatorio para actualizar");
+            throw new PlantaNotFoundException("El nombre cientifico es obligatorio para actualizar");
         }
 
         Planta plantaExistente = plantaGateway.buscarPorNombreCientifico(planta.getNombreCientifico());
@@ -139,6 +150,3 @@ public class PlantaUseCase {
         return plantaGateway.listarPlantas();
     }
 }
-
-
-

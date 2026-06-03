@@ -17,8 +17,12 @@ import org.springframework.context.annotation.Configuration;
 public class CatalogoUseCaseConfig {//por cada caso de uso se agrega eso
     @Bean //indicar a spring que esa clase es un componente
     //por cada caso de uso se agrega eso
-    public PlantaUseCase plantaUseCase(PlantaGateway plantaGateway, ArchivoGateway archivoGateway) {
-        return new PlantaUseCase(plantaGateway, archivoGateway);
+    public PlantaUseCase plantaUseCase(
+            PlantaGateway plantaGateway,
+            ArchivoGateway archivoGateway,
+            NodoMapaGateway nodoMapaGateway
+    ) {
+        return new PlantaUseCase(plantaGateway, archivoGateway, nodoMapaGateway);
     }
 
     @Bean

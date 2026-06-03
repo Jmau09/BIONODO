@@ -15,6 +15,8 @@ public interface NodoMapaGateway {
 
     NodoMapa buscarPorCodigoNodo(String codigoNodo);
 
+    NodoMapa buscarPorNombreCientificoPlanta(String nombreCientificoPlanta);
+
     NodoMapa actualizarNodoMapa(NodoMapa nodoMapa);
 
     void eliminarNodoMapa(Long id);

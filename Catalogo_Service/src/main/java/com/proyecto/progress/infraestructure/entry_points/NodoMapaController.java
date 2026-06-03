@@ -109,4 +109,12 @@ public class NodoMapaController {
     public ResponseEntity<List<NodoMapa>> listarNodosMapa() {
         return ResponseEntity.ok(nodoMapaUseCase.listarNodosMapa());
     }
+
+    /**
+     * Devuelve los nombres cientificos de plantas que todavia no tienen nodo.
+     */
+    @GetMapping("/plantas-disponibles")
+    public ResponseEntity<List<String>> listarPlantasDisponibles() {
+        return ResponseEntity.ok(nodoMapaUseCase.listarPlantasDisponibles());
+    }
 }

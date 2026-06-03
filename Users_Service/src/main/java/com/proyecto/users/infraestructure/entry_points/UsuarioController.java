@@ -52,7 +52,7 @@ public class UsuarioController {
             if (usuarioEncontrado == null) {
                 return ResponseEntity.ok().build();
             }
-            return ResponseEntity.ok(usuarioEncontrado);
+            return ResponseEntity.ok(ocultarPassword(usuarioEncontrado));
         } catch (Exception e) {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -101,6 +101,23 @@ public class UsuarioController {
      */
     @GetMapping("/listar")
     public ResponseEntity<List<Usuario>> listar() {
-        return ResponseEntity.ok(usuarioUseCase.listarUsuarios());
+        return ResponseEntity.ok(
+                usuarioUseCase.listarUsuarios()
+                        .stream()
+                        .map(this::ocultarPassword)
+                        .toList()
+        );
+    }
+
+    /**
+     * Evita exponer la contrasena cifrada en las respuestas del API.
+     */
+    private Usuario ocultarPassword(Usuario usuario) {
+        if (usuario == null) {
+            return null;
+        }
+
+        usuario.setPassword(null);
+        return usuario;
     }
 }

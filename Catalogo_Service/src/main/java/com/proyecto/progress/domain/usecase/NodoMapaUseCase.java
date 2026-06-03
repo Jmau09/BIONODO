@@ -10,7 +10,11 @@ import com.proyecto.progress.domain.model.gateway.NodoMapaGateway;
 import com.proyecto.progress.domain.model.gateway.PlantaGateway;
 import lombok.RequiredArgsConstructor;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Reune la logica principal relacionada con los nodos del mapa.
@@ -29,29 +33,7 @@ public class NodoMapaUseCase {
      */
     public String guardarNodoMapa(NodoMapa nodoMapa) {
 
-        if (nodoMapa.getCodigoNodo() == null || nodoMapa.getCodigoNodo().trim().isEmpty()) {
-            throw new NodoMapaEmptyException("El codigoNodo es obligatorio") ;
-        }
-
-        if (nodoMapa.getNombreNodo() == null || nodoMapa.getNombreNodo().trim().isEmpty()) {
-            throw new NodoMapaEmptyException("El nombreNodo es obligatorio") ;
-        }
-
-        if (nodoMapa.getPosicionX() == null) {
-            throw new NodoMapaEmptyException("La posicionX es obligatoria") ;
-        }
-
-        if (nodoMapa.getPosicionY() == null) {
-            throw new NodoMapaEmptyException("La posicionY es obligatoria") ;
-        }
-
-        if (nodoMapa.getVideoUrl() == null || nodoMapa.getVideoUrl().trim().isEmpty()) {
-            throw new NodoMapaEmptyException("La videoUrl es obligatoria") ;
-        }
-
-        if (nodoMapa.getNombreCientificoPlanta() == null || nodoMapa.getNombreCientificoPlanta().trim().isEmpty()) {
-            throw new NodoMapaEmptyException("El nombreCientificoPlanta es obligatorio") ;
-        }
+        validarCamposObligatorios(nodoMapa, false);
 
         NodoMapa existente = nodoMapaGateway.buscarPorCodigoNodo(nodoMapa.getCodigoNodo().trim());
 
@@ -59,13 +41,10 @@ public class NodoMapaUseCase {
             throw new NodoMapaAlreadyExistException("Ya existe un nodo con ese codigoNodo");
         }
 
-        Planta plantaExistente = plantaGateway.buscarPorNombreCientifico(
-                nodoMapa.getNombreCientificoPlanta().trim()
+        validarPlantaAsociadaDisponible(
+                nodoMapa.getNombreCientificoPlanta().trim(),
+                null
         );
-
-        if (plantaExistente == null) {
-            throw new PlantaNotFoundException("La planta asociada no existe");
-        }
 
         nodoMapaGateway.guardarNodoMapa(nodoMapa);
 
@@ -91,37 +70,31 @@ public class NodoMapaUseCase {
     }
 
     /**
+     * Devuelve los nombres cientificos que aun no tienen nodo asignado.
+     */
+    public List<String> listarPlantasDisponibles() {
+        Set<String> plantasConNodo = nodoMapaGateway.listarNodosMapa()
+                .stream()
+                .map(NodoMapa::getNombreCientificoPlanta)
+                .filter(this::textoValido)
+                .map(this::normalizarTexto)
+                .collect(Collectors.toSet());
+
+        return plantaGateway.listarPlantas()
+                .stream()
+                .map(Planta::getNombreCientifico)
+                .filter(this::textoValido)
+                .filter(nombre -> !plantasConNodo.contains(normalizarTexto(nombre)))
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+    }
+
+    /**
      * Actualiza un nodo ya existente y revisa que la planta asociada exista.
      */
     public NodoMapa actualizarNodoMapa(NodoMapa nodoMapa) {
 
-        if (nodoMapa.getId() == null) {
-            throw new NodoMapaEmptyException("El id es obligatorio para actualizar");
-        }
-
-        if (nodoMapa.getCodigoNodo() == null || nodoMapa.getCodigoNodo().trim().isEmpty()) {
-            throw new NodoMapaEmptyException("El codigoNodo es obligatorio");
-        }
-
-        if (nodoMapa.getNombreNodo() == null || nodoMapa.getNombreNodo().trim().isEmpty()) {
-            throw new NodoMapaEmptyException("El nombreNodo es obligatorio");
-        }
-
-        if (nodoMapa.getPosicionX() == null) {
-            throw new NodoMapaEmptyException("La posicionX es obligatoria");
-        }
-
-        if (nodoMapa.getPosicionY() == null) {
-            throw new NodoMapaEmptyException("La posicionY es obligatoria");
-        }
-
-        if (nodoMapa.getVideoUrl() == null || nodoMapa.getVideoUrl().trim().isEmpty()) {
-            throw new NodoMapaEmptyException("La videoUrl es obligatoria");
-        }
-
-        if (nodoMapa.getNombreCientificoPlanta() == null || nodoMapa.getNombreCientificoPlanta().trim().isEmpty()) {
-            throw new NodoMapaEmptyException("El nombreCientificoPlanta es obligatorio");
-        }
+        validarCamposObligatorios(nodoMapa, true);
 
         NodoMapa existente = nodoMapaGateway.buscarPorId(nodoMapa.getId());
 
@@ -129,13 +102,10 @@ public class NodoMapaUseCase {
             throw new NodoMapaNotFoundException("El nodo no existe");
         }
 
-        Planta plantaExistente = plantaGateway.buscarPorNombreCientifico(
-                nodoMapa.getNombreCientificoPlanta().trim()
+        validarPlantaAsociadaDisponible(
+                nodoMapa.getNombreCientificoPlanta().trim(),
+                nodoMapa.getId()
         );
-
-        if (plantaExistente == null) {
-            throw new PlantaNotFoundException("La planta asociada no existe");
-        }
 
         return nodoMapaGateway.actualizarNodoMapa(nodoMapa);
     }
@@ -164,6 +134,65 @@ public class NodoMapaUseCase {
      * Devuelve todos los nodos registrados.
      */
     public List<NodoMapa> listarNodosMapa() {
-        return nodoMapaGateway.listarNodosMapa();
+        return nodoMapaGateway.listarNodosMapa()
+                .stream()
+                .sorted(Comparator.comparing(
+                        nodo -> normalizarTexto(nodo.getCodigoNodo())
+                ))
+                .toList();
+    }
+
+    private void validarCamposObligatorios(NodoMapa nodoMapa, boolean requiereId) {
+        if (requiereId && nodoMapa.getId() == null) {
+            throw new NodoMapaEmptyException("El id es obligatorio para actualizar");
+        }
+
+        if (!textoValido(nodoMapa.getCodigoNodo())) {
+            throw new NodoMapaEmptyException("El codigoNodo es obligatorio");
+        }
+
+        if (!textoValido(nodoMapa.getNombreNodo())) {
+            throw new NodoMapaEmptyException("El nombreNodo es obligatorio");
+        }
+
+        if (nodoMapa.getPosicionX() == null) {
+            throw new NodoMapaEmptyException("La posicionX es obligatoria");
+        }
+
+        if (nodoMapa.getPosicionY() == null) {
+            throw new NodoMapaEmptyException("La posicionY es obligatoria");
+        }
+
+        if (!textoValido(nodoMapa.getVideoUrl())) {
+            throw new NodoMapaEmptyException("La videoUrl es obligatoria");
+        }
+
+        if (!textoValido(nodoMapa.getNombreCientificoPlanta())) {
+            throw new NodoMapaEmptyException("El nombreCientificoPlanta es obligatorio");
+        }
+    }
+
+    private void validarPlantaAsociadaDisponible(String nombreCientificoPlanta, Long nodoActualId) {
+        Planta plantaExistente = plantaGateway.buscarPorNombreCientifico(nombreCientificoPlanta);
+
+        if (plantaExistente == null) {
+            throw new PlantaNotFoundException("La planta asociada no existe");
+        }
+
+        NodoMapa nodoConPlanta = nodoMapaGateway.buscarPorNombreCientificoPlanta(nombreCientificoPlanta);
+
+        if (nodoConPlanta != null && !nodoConPlanta.getId().equals(nodoActualId)) {
+            throw new NodoMapaAlreadyExistException(
+                    "La planta " + nombreCientificoPlanta + " ya tiene un nodo asignado"
+            );
+        }
+    }
+
+    private boolean textoValido(String valor) {
+        return valor != null && !valor.trim().isEmpty();
+    }
+
+    private String normalizarTexto(String valor) {
+        return valor == null ? "" : valor.trim().toLowerCase(Locale.ROOT);
     }
 }
