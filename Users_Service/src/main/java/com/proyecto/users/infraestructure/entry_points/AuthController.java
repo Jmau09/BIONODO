@@ -41,7 +41,7 @@ public class AuthController {
             );
             return ResponseEntity.ok(respuesta);
         } catch (UserNotFoundException | IncorrectCredentialsException e) {
-            return ResponseEntity.ok(e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error interno al procesar la solicitud");
@@ -57,7 +57,7 @@ public class AuthController {
             String respuesta = adminUseCase.loginAdmin(adminData.getEmail(), adminData.getPassword());
             return ResponseEntity.ok(respuesta);
         } catch (AdminNotFoundException | IncorrectCredentialsException e) {
-            return ResponseEntity.ok(e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(e.getMessage());
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body("Error interno al procesar la solicitud");
