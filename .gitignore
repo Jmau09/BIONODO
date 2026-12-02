@@ -49,3 +49,11 @@ target/
 
 # Archivos temporales
 *.tmp
+
+### IntelliJ IDEA (configuración local) ###
+.idea/
+*.iml
+
+# Credenciales locales (nunca subir)
+cloudinary-local.ps1
+.env
